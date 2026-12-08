@@ -19,7 +19,6 @@
   #settingsPanel.open { display:block; }
   #settingsPanel p { margin:0 0 8px; font-size:24px; }
   #settingsPanel button { width:100%; margin-top:6px; font-size:24px; }
-  #langBtn[aria-pressed="true"] { background:#FFD400; color:#000; }
   .start-controls { flex:1; display:flex; flex-direction:column; gap:10px; padding:0 12px 12px; min-height:0; }
   #startBtn { flex:1; min-width:64px; min-height:64px; font-size:28px; background:#FFD400; color:#000; }
   #demoBtn { flex:1; min-width:64px; min-height:64px; font-size:28px; background:#000; color:#FFD400; }
@@ -52,7 +51,6 @@
 
 <section id="settingsPanel" aria-label="Impostazioni" hidden>
   <p id="audioStateText">Stato audio: non avviato</p>
-  <button id="langBtn" type="button" aria-pressed="false" aria-label="Lingua: Italiano. Premi per passare a Inglese">Lingua / Language: IT</button>
   <button id="repeatIntroBtn" type="button" aria-label="Ripeti avviso iniziale">Ripeti avviso iniziale</button>
   <button id="closeSettingsBtn" type="button" aria-label="Chiudi impostazioni">Chiudi impostazioni</button>
 </section>
@@ -106,154 +104,6 @@ const CONFIG = {
   maxCenterDist: 0.35,   // distanza max normalizzata (0..1) tra centri per associare lo stesso oggetto
   smoothTimeSec: 0.08,   // costante di tempo (s) per setTargetAtTime su volume, panning e altezza
   demoCycleMs: 40000,    // durata del ciclo della scena simulata (40 secondi)
-  I18N: {
-    it: {
-      htmlLang: 'it',
-      warn: 'Prototipo sperimentale: non sostituisce bastone o cane guida.',
-      settingsBtn: 'Impostazioni',
-      settingsAria: 'Impostazioni',
-      langBtn: 'Lingua / Language: IT',
-      langAria: 'Lingua attuale: Italiano. Premi per passare a Inglese',
-      repeatIntroBtn: 'Ripeti avviso iniziale',
-      repeatIntroAria: 'Ripeti avviso iniziale',
-      closeSettingsBtn: 'Chiudi impostazioni',
-      closeSettingsAria: 'Chiudi impostazioni',
-      audioStatePrefix: 'Stato audio: ',
-      audioNotStarted: 'non avviato',
-      audioActive: 'attivo',
-      audioPaused: 'in pausa',
-      startBtn: 'Avvia / Start',
-      startAria: 'Avvia fotocamera e audio di Echo Walk',
-      demoBtn: 'Demo senza camera / No-camera demo',
-      demoAria: 'Avvia demo senza camera con scena simulata',
-      simBadge: 'Scena simulata',
-      simCanvasAria: 'Scena simulata con oggetti in movimento',
-      toggleListen: 'Ascolta / Pausa',
-      togglePaused: 'Riprendi / Ascolta',
-      toggleAria: 'Ascolta o metti in pausa il rilevamento e l\'audio',
-      speakBtn: 'Dimmi cosa c\'è',
-      speakAria: 'Dimmi cosa c\'è: pronuncia a voce i tre oggetti più vicini',
-      cameraActive: 'Fotocamera attiva',
-      cameraDenied: 'Permesso fotocamera negato. Consentilo nelle impostazioni del browser e ricarica.',
-      cameraNotFound: 'Nessuna fotocamera trovata su questo dispositivo.',
-      cameraErrorPrefix: 'Impossibile aprire la fotocamera: ',
-      loadingModel: 'Carico il modello, serve connessione la prima volta...',
-      modelReady: 'Modello pronto. In ascolto.',
-      modelError: 'Modello non caricato. Controlla la connessione.',
-      retryBtn: 'Riprova',
-      listening: 'In ascolto',
-      paused: 'In pausa',
-      demoListening: 'Scena simulata · In ascolto',
-      demoPaused: 'Scena simulata · In pausa',
-      errorPrefix: 'Errore: ',
-      langTag: 'it-IT',
-      intro: 'Echo Walk rileva oggetti con la fotocamera e usa suoni spaziali per indicarne posizione e distanza. Prototipo sperimentale, non sostituisce bastone o cane guida.',
-      demoStarted: 'Scena simulata avviata. Prototipo sperimentale, non sostituisce bastone o cane guida.',
-      nothing: 'Nessun oggetto rilevato',
-      left: 'a sinistra',
-      center: 'davanti',
-      right: 'a destra',
-      veryNear: 'molto vicino',
-      near: 'vicino',
-      far: 'lontano',
-      classes: {
-        person: 'Persona',
-        chair: 'Sedia',
-        couch: 'Divano',
-        bench: 'Panchina',
-        bed: 'Letto',
-        'dining table': 'Tavolo',
-        tv: 'Schermo',
-        laptop: 'Computer portatile',
-        cup: 'Tazza',
-        bottle: 'Bottiglia',
-        'cell phone': 'Telefono',
-        book: 'Libro',
-        'wine glass': 'Bicchiere',
-        'potted plant': 'Pianta',
-        dog: 'Cane',
-        cat: 'Gatto',
-        bicycle: 'Bicicletta',
-        car: 'Auto',
-        motorcycle: 'Moto',
-        bus: 'Autobus',
-        truck: 'Camion'
-      }
-    },
-    en: {
-      htmlLang: 'en',
-      warn: 'Experimental prototype: does not replace a cane or guide dog.',
-      settingsBtn: 'Settings',
-      settingsAria: 'Settings',
-      langBtn: 'Language / Lingua: EN',
-      langAria: 'Current language: English. Press to switch to Italian',
-      repeatIntroBtn: 'Repeat intro notice',
-      repeatIntroAria: 'Repeat intro notice',
-      closeSettingsBtn: 'Close settings',
-      closeSettingsAria: 'Close settings',
-      audioStatePrefix: 'Audio state: ',
-      audioNotStarted: 'not started',
-      audioActive: 'active',
-      audioPaused: 'paused',
-      startBtn: 'Start / Avvia',
-      startAria: 'Start Echo Walk camera and audio',
-      demoBtn: 'No-camera demo / Demo senza camera',
-      demoAria: 'Start no-camera demo with simulated scene',
-      simBadge: 'Simulated scene',
-      simCanvasAria: 'Simulated scene with moving objects',
-      toggleListen: 'Listen / Pause',
-      togglePaused: 'Resume / Listen',
-      toggleAria: 'Listen or pause detection and audio',
-      speakBtn: 'Tell me what\'s there',
-      speakAria: 'Tell me what\'s there: speaks the three closest objects',
-      cameraActive: 'Camera active',
-      cameraDenied: 'Camera permission denied. Allow it in browser settings and reload.',
-      cameraNotFound: 'No camera found on this device.',
-      cameraErrorPrefix: 'Unable to open camera: ',
-      loadingModel: 'Loading model, internet connection needed on first use...',
-      modelReady: 'Model ready. Listening.',
-      modelError: 'Model failed to load. Check your connection.',
-      retryBtn: 'Retry',
-      listening: 'Listening',
-      paused: 'Paused',
-      demoListening: 'Simulated scene · Listening',
-      demoPaused: 'Simulated scene · Paused',
-      errorPrefix: 'Error: ',
-      langTag: 'en-US',
-      intro: 'Echo Walk detects objects with the camera and uses spatial sound to show direction and distance. Experimental prototype, does not replace a cane or guide dog.',
-      demoStarted: 'Simulated scene started. Experimental prototype, does not replace a cane or guide dog.',
-      nothing: 'No objects detected',
-      left: 'on the left',
-      center: 'ahead',
-      right: 'on the right',
-      veryNear: 'very close',
-      near: 'nearby',
-      far: 'far',
-      classes: {
-        person: 'Person',
-        chair: 'Chair',
-        couch: 'Couch',
-        bench: 'Bench',
-        bed: 'Bed',
-        'dining table': 'Table',
-        tv: 'Screen',
-        laptop: 'Laptop',
-        cup: 'Cup',
-        bottle: 'Bottle',
-        'cell phone': 'Phone',
-        book: 'Book',
-        'wine glass': 'Glass',
-        'potted plant': 'Plant',
-        dog: 'Dog',
-        cat: 'Cat',
-        bicycle: 'Bicycle',
-        car: 'Car',
-        motorcycle: 'Motorcycle',
-        bus: 'Bus',
-        truck: 'Truck'
-      }
-    }
-  },
   // Valori INIZIALI provvisori: C li sostituira' con la sua tabella 3.2
   groups: {
     PERSONE:  { classes:['person'], wave:'triangle', baseNote:'C3', attackMs:80, decayMs:400, lowpass:900,  pulse:'slow'  },
@@ -275,7 +125,7 @@ const CLASS_TO_GROUP = {};
 for (const [g, def] of Object.entries(CONFIG.groups)) def.classes.forEach(c => CLASS_TO_GROUP[c] = g);
 
 /* ============================================================
-   Utility: errori, debug, stato, i18n e sintesi vocale
+   Utility: errori, debug, stato e sintesi vocale
    ============================================================ */
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -284,57 +134,82 @@ const $ = id => document.getElementById(id);
 const errors = [];
 const dbg = { fps:0, n:0, group:'-', detectMs:0 };
 
-function detectInitialLang() {
-  const navLang = (navigator.language || 'it-IT').toLowerCase();
-  return navLang.startsWith('en') ? 'en' : 'it';
-}
-
-let currentLang = detectInitialLang();
-let audioStatusKey = 'audioNotStarted';
-
-function t(key) {
-  return CONFIG.I18N[currentLang][key];
-}
+const SPEECH_LABELS = {
+  it: {
+    langTag: 'it-IT',
+    intro: 'Echo Walk rileva oggetti con la fotocamera e usa suoni spaziali per indicarne posizione e distanza. Prototipo sperimentale, non sostituisce bastone o cane guida.',
+    demoStarted: 'Scena simulata avviata. Prototipo sperimentale, non sostituisce bastone o cane guida.',
+    nothing: 'Nessun oggetto rilevato',
+    left: 'a sinistra',
+    center: 'davanti',
+    right: 'a destra',
+    veryNear: 'molto vicino',
+    near: 'vicino',
+    far: 'lontano',
+    classes: {
+      person: 'Persona',
+      chair: 'Sedia',
+      couch: 'Divano',
+      bench: 'Panchina',
+      bed: 'Letto',
+      'dining table': 'Tavolo',
+      tv: 'Schermo',
+      laptop: 'Computer portatile',
+      cup: 'Tazza',
+      bottle: 'Bottiglia',
+      'cell phone': 'Telefono',
+      book: 'Libro',
+      'wine glass': 'Bicchiere',
+      'potted plant': 'Pianta',
+      dog: 'Cane',
+      cat: 'Gatto',
+      bicycle: 'Bicicletta',
+      car: 'Auto',
+      motorcycle: 'Moto',
+      bus: 'Autobus',
+      truck: 'Camion'
+    }
+  },
+  en: {
+    langTag: 'en-US',
+    intro: 'Echo Walk detects objects with the camera and uses spatial sound to indicate direction and distance. Experimental prototype, does not replace a cane or guide dog.',
+    demoStarted: 'Simulated scene started. Experimental prototype, does not replace a cane or guide dog.',
+    nothing: 'No objects detected',
+    left: 'on the left',
+    center: 'ahead',
+    right: 'on the right',
+    veryNear: 'very close',
+    near: 'nearby',
+    far: 'far',
+    classes: {
+      person: 'Person',
+      chair: 'Chair',
+      couch: 'Couch',
+      bench: 'Bench',
+      bed: 'Bed',
+      'dining table': 'Table',
+      tv: 'Screen',
+      laptop: 'Laptop',
+      cup: 'Cup',
+      bottle: 'Bottle',
+      'cell phone': 'Phone',
+      book: 'Book',
+      'wine glass': 'Glass',
+      'potted plant': 'Plant',
+      dog: 'Dog',
+      cat: 'Cat',
+      bicycle: 'Bicycle',
+      car: 'Car',
+      motorcycle: 'Motorcycle',
+      bus: 'Bus',
+      truck: 'Truck'
+    }
+  }
+};
 
 function getSpeechLocale() {
-  return currentLang;
-}
-
-function updateAudioStatusLabel(key) {
-  if (key) audioStatusKey = key;
-  $('audioStateText').textContent = t('audioStatePrefix') + t(audioStatusKey);
-}
-
-function applyLanguage(lang) {
-  currentLang = CONFIG.I18N[lang] ? lang : 'it';
-  const loc = CONFIG.I18N[currentLang];
-  document.documentElement.lang = loc.htmlLang;
-
-  $('warn').textContent = loc.warn;
-  $('settingsBtn').textContent = loc.settingsBtn;
-  $('settingsBtn').setAttribute('aria-label', loc.settingsAria);$('settingsPanel').setAttribute('aria-label', loc.settingsAria);
-
-  $('langBtn').textContent = loc.langBtn;
-  $('langBtn').setAttribute('aria-label', loc.langAria);$('langBtn').setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
-
-  $('repeatIntroBtn').textContent = loc.repeatIntroBtn;
-  $('repeatIntroBtn').setAttribute('aria-label', loc.repeatIntroAria);$('closeSettingsBtn').textContent = loc.closeSettingsBtn;
-  $('closeSettingsBtn').setAttribute('aria-label', loc.closeSettingsAria);
-  updateAudioStatusLabel();
-
-  $('startBtn').textContent = loc.startBtn;
-  $('startBtn').setAttribute('aria-label', loc.startAria);$('demoBtn').textContent = loc.demoBtn;
-  $('demoBtn').setAttribute('aria-label', loc.demoAria);
-
-  $('simBadge').textContent = loc.simBadge;
-  $('simBadge').setAttribute('aria-label', loc.simBadge);$('simCanvas').setAttribute('aria-label', loc.simCanvasAria);
-
-  $('toggleBtn').textContent = paused ? loc.togglePaused : loc.toggleListen;
-  $('toggleBtn').setAttribute('aria-label', loc.toggleAria);$('speakBtn').textContent = loc.speakBtn;
-  $('speakBtn').setAttribute('aria-label', loc.speakAria);
-
-  const retryBtn = $('retryModelBtn');
-  if (retryBtn) retryBtn.textContent = loc.retryBtn;
+  const navLang = (navigator.language || 'it-IT').toLowerCase();
+  return navLang.startsWith('en') ? 'en' : 'it';
 }
 
 function pickVoice(langTag) {
@@ -354,7 +229,8 @@ function speakText(text) {
     return;
   }
   try {
-    const loc = CONFIG.I18N[getSpeechLocale()];
+    const locKey = getSpeechLocale();
+    const loc = SPEECH_LABELS[locKey];
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = loc.langTag;
@@ -373,11 +249,15 @@ function speakText(text) {
 
 function say(text) { $('status').textContent = text; }
 
+function updateAudioStatusLabel(stateText) {
+  $('audioStateText').textContent = 'Stato audio: ' + stateText;
+}
+
 function logError(e) {
   const msg = (e && e.message) ? e.message : String(e);
   errors.push(new Date().toLocaleTimeString() + ' ' + msg);
   if (errors.length > 5) errors.shift();
-  say(t('errorPrefix') + msg);
+  say('Errore: ' + msg);
   renderDebug();
 }
 window.addEventListener('error', ev => logError(ev.error || ev.message));
@@ -390,7 +270,7 @@ function renderDebug() {
   d.textContent =
     'FPS rilevazione: ' + dbg.fps.toFixed(1) + '  (' + dbg.detectMs.toFixed(0) + ' ms)\n' +
     'Oggetti: ' + dbg.n + '  Gruppi attivi: ' + dbg.group + '\n' +
-    'Lingua: ' + currentLang.toUpperCase() + '  Modalita: ' + (demoMode ? 'DEMO' : 'CAMERA') + '  Voci max: ' + CONFIG.maxVoices + '\n' +
+    'Modalita: ' + (demoMode ? 'DEMO SENZA CAMERA' : 'CAMERA') + '  Voci max: ' + CONFIG.maxVoices + '\n' +
     'Pentatonica: ' + (CONFIG.pentatonic ? 'ON' : 'OFF (suono libero)') + '\n' +
     'Dispositivo: ' + navigator.userAgent.slice(0, 90) + '\n' +
     'Ultimi errori:\n' + (errors.join('\n') || '-');
@@ -406,21 +286,21 @@ function ensureAudio() {
   try {
     if (ctx) {
       if (ctx.state === 'suspended') ctx.resume().catch(logError);
-      updateAudioStatusLabel(ctx.state === 'running' ? 'audioActive' : 'audioPaused');
+      updateAudioStatusLabel(ctx.state === 'running' ? 'attivo' : ctx.state);
       return;
     }
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { logError(e); }
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     ctx.onstatechange = () => {
-      updateAudioStatusLabel(ctx.state === 'running' ? 'audioActive' : 'audioPaused');
+      updateAudioStatusLabel(ctx.state);
       if (ctx.state !== 'running' && running && !paused) logError('AudioContext: ' + ctx.state);
     };
     master = ctx.createGain();
     master.gain.value = CONFIG.masterGain;
     master.connect(ctx.destination);
     ctx.resume().catch(logError);
-    updateAudioStatusLabel('audioActive');
+    updateAudioStatusLabel('attivo');
   } catch (e) { logError(e); }
 }
 
@@ -576,4 +456,441 @@ function trackObjects(detections, nowMs) {
       bestTrack.missedFrames = 0;
       bestTrack.lastSeenMs = nowMs;
       const near = Math.min(1, bestTrack.area / CONFIG.nearAreaFull);
-      updateVoice
+      updateVoiceSmooth(bestTrack.id, bestTrack.x, near, bestTrack.y);
+    } else {
+      trackedObjects.push({
+        id: nextTrackId++,
+        cls: det.cls,
+        group: det.group,
+        x: det.x,
+        y: det.y,
+        area: det.area,
+        cx: det.cx,
+        cy: det.cy,
+        missedFrames: 0,
+        lastSeenMs: nowMs
+      });
+    }
+  }
+
+  const kept = [];
+  for (const tr of trackedObjects) {
+    if (usedTrackIds.has(tr.id)) {
+      kept.push(tr);
+    } else {
+      tr.missedFrames += 1;
+      if (tr.missedFrames <= CONFIG.maxMissingFrames) {
+        kept.push(tr);
+      } else {
+        nextPulseAt.delete(tr.id);
+        const ch = voiceChannels.get(tr.id);
+        if (ch && ctx) {
+          try { ch.env.gain.setTargetAtTime(0.0001, ctx.currentTime, CONFIG.smoothTimeSec); } catch (e) {}
+        }
+        voiceChannels.delete(tr.id);
+      }
+    }
+  }
+
+  trackedObjects = kept;
+
+  const chosen = selectVoicesWithHysteresis(trackedObjects, CONFIG.maxVoices, CONFIG.hysteresisFactor);
+  prevSelectedIds = chosen.map(item => item.id);
+  return chosen;
+}
+
+function describeClosestObjects() {
+  const loc = SPEECH_LABELS[getSpeechLocale()];
+  const top3 = activeVoices.slice(0, 3);
+  if (!top3.length) {
+    say(loc.nothing);
+    speakText(loc.nothing);
+    return;
+  }
+
+  const phrases = top3.map(obj => {
+    const name = loc.classes[obj.cls] || obj.cls;
+    let dir = loc.center;
+    if (obj.x < -0.25) dir = loc.left;
+    else if (obj.x > 0.25) dir = loc.right;
+
+    let dist = loc.far;
+    if (obj.area >= CONFIG.veryNearArea) dist = loc.veryNear;
+    else if (obj.area >= CONFIG.nearArea) dist = loc.near;
+
+    return name + ', ' + dir + ', ' + dist;
+  });
+
+  const sentence = phrases.join('. ') + '.';
+  say(sentence);
+  speakText(sentence);
+}
+
+/* ============================================================
+   Demo senza camera: scena simulata su canvas (ciclo 40s)
+   ============================================================ */
+let demoMode = false;
+let demoStartMs = 0;
+
+function getSimulatedDetections(elapsedMs) {
+  const cycle = CONFIG.demoCycleMs;
+  const p = (elapsedMs % cycle) / cycle; // 0..1 nell'arco di 40 secondi
+
+  // Fase 1 (0..0.5, primi 20s): persona che attraversa da sinistra a destra e sedia davanti;
+  // Fase 2 (0.5..1, secondi 20s): pianta a sinistra, bottiglia vicina e schermo in alto a destra.
+  const boxes = [];
+  if (p < 0.5) {
+    const sub = p / 0.5; // 0..1
+    const personCx = 0.18 + sub * 0.64;
+    const personCy = 0.52;
+    const personW = 0.16 + Math.sin(sub * Math.PI) * 0.08;
+    const personH = 0.58 + Math.sin(sub * Math.PI) * 0.12;
+    boxes.push({
+      cls: 'person',
+      label: 'person',
+      cx: personCx,
+      cy: personCy,
+      w: personW,
+      h: personH
+    });
+    boxes.push({
+      cls: 'chair',
+      label: 'chair',
+      cx: 0.52,
+      cy: 0.66,
+      w: 0.22,
+      h: 0.28
+    });
+    if (sub > 0.25 && sub < 0.85) {
+      boxes.push({
+        cls: 'cup',
+        label: 'cup',
+        cx: 0.34,
+        cy: 0.72,
+        w: 0.10,
+        h: 0.14
+      });
+    }
+  } else {
+    const sub = (p - 0.5) / 0.5; // 0..1
+    boxes.push({
+      cls: 'potted plant',
+      label: 'potted plant',
+      cx: 0.22,
+      cy: 0.56,
+      w: 0.18,
+      h: 0.34
+    });
+    boxes.push({
+      cls: 'bottle',
+      label: 'bottle',
+      cx: 0.55 - sub * 0.12,
+      cy: 0.74,
+      w: 0.14 + sub * 0.14,
+      h: 0.26 + sub * 0.14
+    });
+    boxes.push({
+      cls: 'tv',
+      label: 'tv',
+      cx: 0.78,
+      cy: 0.30,
+      w: 0.24,
+      h: 0.22
+    });
+  }
+
+  return boxes.map(b => {
+    const cx = Math.min(0.92, Math.max(0.08, b.cx));
+    const cy = Math.min(0.90, Math.max(0.10, b.cy));
+    return {
+      cls: b.cls,
+      label: b.label,
+      group: CLASS_TO_GROUP[b.cls],
+      x: cx * 2 - 1,
+      y: 1 - cy,
+      cx,
+      cy,
+      w: b.w,
+      h: b.h,
+      area: b.w * b.h
+    };
+  });
+}
+
+function drawSimulatedScene(simBoxes, elapsedMs) {
+  const canvas = $('simCanvas');
+  const g2d = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const sec = Math.floor(((elapsedMs % CONFIG.demoCycleMs) / 1000)) + 1;
+
+  g2d.fillStyle = '#000';
+  g2d.fillRect(0, 0, W, H);
+
+  g2d.strokeStyle = '#FFD400';
+  g2d.lineWidth = 2;
+  g2d.strokeRect(2, 2, W - 4, H - 4);
+
+  g2d.fillStyle = '#FFD400';
+  g2d.font = 'bold 18px system-ui, sans-serif';
+  g2d.fillText('Scena simulata (' + sec + 's / 40s)', 14, 24);
+
+  for (const item of simBoxes) {
+    const bw = item.w * W;
+    const bh = item.h * H;
+    const bx = item.cx * W - bw / 2;
+    const by = item.cy * H - bh / 2;
+
+    g2d.strokeStyle = '#FFD400';
+    g2d.lineWidth = 4;
+    g2d.strokeRect(bx, by, bw, bh);
+
+    g2d.fillStyle = '#FFD400';
+    g2d.fillRect(bx, Math.max(28, by - 26), Math.max(90, bw), 26);
+
+    g2d.fillStyle = '#000';
+    g2d.font = 'bold 16px system-ui, sans-serif';
+    g2d.fillText(item.label, bx + 6, Math.max(46, by - 8));
+  }
+}
+
+/* ============================================================
+   Rilevazione dalla fotocamera o da scena simulata
+   ============================================================ */
+let model = null, running = false, paused = false, activeVoices = [];
+const nextPulseAt = new Map();
+
+async function startCamera() {
+  const video = $('video');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    say('Fotocamera attiva');
+    return true;
+  } catch (e) {
+    logError(e);
+    if (e && e.name === 'NotAllowedError') say('Permesso fotocamera negato. Consentilo nelle impostazioni del browser e ricarica.');
+    else if (e && e.name === 'NotFoundError') say('Nessuna fotocamera trovata su questo dispositivo.');
+    else say('Impossibile aprire la fotocamera: ' + (e && e.message));
+    return false;
+  }
+}
+
+async function loadModel() {
+  if (model) return true;
+  say('Carico il modello, serve connessione la prima volta...');
+  try {
+    model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+    say('Modello pronto. In ascolto.');
+    return true;
+  } catch (e) {
+    logError(e);
+    say('Modello non caricato. Controlla la connessione.');
+    const b = document.createElement('button');
+    b.textContent = 'Riprova';
+    b.type = 'button';
+    b.onclick = () => { b.remove(); loadModel().then(ok => ok && detectLoop()); };
+    $('app').appendChild(b);
+    return false;
+  }
+}
+
+async function detectLoop() {
+  if (running) return;
+  if (!demoMode && !model) return;
+  running = true;
+  const video = $('video');
+  let last = performance.now();
+  while (running) {
+    const t0 = performance.now();
+    try {
+      if (!paused && !document.hidden) {
+        let rawDetections = [];
+        if (demoMode) {
+          const elapsed = performance.now() - demoStartMs;
+          rawDetections = getSimulatedDetections(elapsed);
+          drawSimulatedScene(rawDetections, elapsed);
+        } else if (video.readyState >= 2) {
+          const preds = await model.detect(video);
+          const W = video.videoWidth || 1, H = video.videoHeight || 1;
+          rawDetections = preds
+            .filter(p => p.score >= CONFIG.minScore && CLASS_TO_GROUP[p.class])
+            .map(p => {
+              const [bx, by, bw, bh] = p.bbox;
+              const cxNorm = (bx + bw / 2) / W;
+              const cyNorm = (by + bh / 2) / H;
+              return {
+                cls: p.class,
+                group: CLASS_TO_GROUP[p.class],
+                x: cxNorm * 2 - 1,
+                y: 1 - cyNorm,
+                cx: cxNorm,
+                cy: cyNorm,
+                area: (bw * bh) / (W * H)
+              };
+            });
+        }
+
+        if (demoMode || video.readyState >= 2) {
+          activeVoices = trackObjects(rawDetections, performance.now());
+          dbg.n = activeVoices.length;
+          dbg.group = [...new Set(activeVoices.map(d => d.group))].join(',') || '-';
+          dbg.detectMs = performance.now() - t0;
+          const now = performance.now();
+          dbg.fps = 1000 / Math.max(1, now - last); last = now;
+          renderDebug();
+        }
+      }
+    } catch (e) { logError(e); }
+    const wait = Math.max(0, CONFIG.detectEveryMs - (performance.now() - t0));
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+
+setInterval(() => {
+  if (!running || paused || !ctx || ctx.state !== 'running') return;
+  const now = performance.now();
+  activeVoices.forEach(d => {
+    const near = Math.min(1, d.area / CONFIG.nearAreaFull);
+    const base = CONFIG.maxIntervalMs - near * (CONFIG.maxIntervalMs - CONFIG.minIntervalMs);
+    const interval = base * (PULSE_MULT[CONFIG.groups[d.group].pulse] || 1);
+    const due = nextPulseAt.get(d.id) || 0;
+    if (now >= due) {
+      playPulse(d.group, d.x, near, d.y, d.id);
+      nextPulseAt.set(d.id, now + interval);
+    }
+  });
+}, 40);
+
+/* ============================================================
+   Impostazioni accessibili, avvio, demo e controlli principali
+   ============================================================ */
+function setSettingsOpen(open) {
+  const panel = $('settingsPanel');
+  const btn = $('settingsBtn');
+  panel.hidden = !open;
+  panel.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    $('repeatIntroBtn').focus();
+  } else {
+    btn.focus();
+  }
+}
+
+$('settingsBtn').addEventListener('click', () => {
+  const isOpen = $('settingsBtn').getAttribute('aria-expanded') === 'true';
+  setSettingsOpen(!isOpen);
+});
+
+$('closeSettingsBtn').addEventListener('click', () => setSettingsOpen(false));
+
+$('repeatIntroBtn').addEventListener('click', () => {
+  const loc = SPEECH_LABELS[getSpeechLocale()];
+  say(loc.intro);
+  speakText(loc.intro);
+});
+
+function enterSessionUI(isDemo) {
+  demoMode = isDemo;
+  paused = false;
+  $('toggleBtn').setAttribute('aria-pressed', 'false');
+  $('toggleBtn').textContent = 'Ascolta / Pausa';
+  $('startControls').style.display = 'none';
+  $('app').style.display = 'flex';
+  $('simBadge').classList.toggle('visible', isDemo);
+  $('video').style.display = isDemo ? 'none' : 'block';
+  $('simCanvas').style.display = isDemo ? 'block' : 'none';
+}
+
+$('startBtn').addEventListener('click', async () => {
+  setSettingsOpen(false);
+  ensureAudio();
+  const loc = SPEECH_LABELS[getSpeechLocale()];
+  speakText(loc.intro);
+  enterSessionUI(false);
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+  if (await startCamera() && await loadModel()) detectLoop();
+});
+
+$('demoBtn').addEventListener('click', async () => {
+  setSettingsOpen(false);
+  ensureAudio();
+  const loc = SPEECH_LABELS[getSpeechLocale()];
+  say('Scena simulata');
+  speakText(loc.demoStarted);
+  enterSessionUI(true);
+  demoStartMs = performance.now();
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+  detectLoop();
+});
+
+$('toggleBtn').addEventListener('click', async () => {
+  ensureAudio();
+  paused = !paused;
+  $('toggleBtn').setAttribute('aria-pressed', paused ? 'true' : 'false');
+  if (paused) {
+    $('toggleBtn').textContent = 'Riprendi / Ascolta';
+    say(demoMode ? 'Scena simulata · In pausa' : 'In pausa');
+    updateAudioStatusLabel('in pausa');
+    if (ctx && ctx.state === 'running') {
+      try { await ctx.suspend(); } catch (e) { logError(e); }
+    }
+  } else {
+    $('toggleBtn').textContent = 'Ascolta / Pausa';
+    say(demoMode ? 'Scena simulata · In ascolto' : 'In ascolto');
+    if (ctx && ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch (e) { logError(e); }
+    }
+    updateAudioStatusLabel('attivo');
+    if (!running && (demoMode || model)) detectLoop();
+  }
+});
+
+$('speakBtn').addEventListener('click', () => {
+  ensureAudio();
+  describeClosestObjects();
+});
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => pickVoice(SPEECH_LABELS[getSpeechLocale()].langTag);
+}
+
+/* ============================================================
+   Debug: interruttore "suono libero"
+   ============================================================ */
+if (DEBUG) {
+  renderDebug();
+  const t = document.createElement('button');
+  t.textContent = 'Pentatonica ON/OFF';
+  t.type = 'button';
+  t.style.cssText = 'position:fixed;right:8px;top:8px;z-index:10;min-height:64px;font-size:24px';
+  t.onclick = () => { CONFIG.pentatonic = !CONFIG.pentatonic; renderDebug(); };
+  document.body.appendChild(t);
+}
+
+/* ============================================================
+   Sound Lab (?lab=1): niente fotocamera
+   ============================================================ */
+if (LAB) {
+  $('startControls').style.display = 'none';
+  $('lab').style.display = 'block';
+  const box = $('labButtons');
+  const vals = () => [parseFloat($('labX').value), parseFloat($('labNear').value), parseFloat($('labY').value)];
+  Object.keys(CONFIG.groups).forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.setAttribute('aria-label', 'Suona ' + name);
+    b.onclick = () => { ensureAudio(); const [x, n, y] = vals(); playPulse(name, x, n, y); };
+    box.appendChild(b);
+  });
+  $('labAll').onclick = () => {
+    ensureAudio(); const [x, n, y] = vals();
+    Object.keys(CONFIG.groups).forEach(name => playPulse(name, x, n, y));
+  };
+}
+</script>
+</body>
+</html>
