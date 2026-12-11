@@ -92,7 +92,11 @@
    ============================================================ */
 const CONFIG = {
   minScore: 0.55,        // soglia di confidenza del modello
-  detectEveryMs: 200,    // ogni quanto rilevare
+  detectEveryMs: 200,    // intervallo base tra rilevazioni
+  maxDetectEveryMs: 600, // intervallo massimo quando la rilevazione e' lenta (>250ms)
+  slowDetectMs: 250,     // soglia durata rilevazione oltre cui rallenta la frequenza
+  inferWidth: 320,       // larghezza buffer ridotto per il modello
+  inferHeight: 240,      // altezza buffer ridotto per il modello
   maxVoices: 3,          // v0.5: 8, v1.0: 3
   hysteresisFactor: 1.2, // un nuovo oggetto deve essere almeno il 20% piu' grande per sostituirne uno attivo
   pentatonic: true,      // false = suono libero (per confronto nei test)
@@ -282,7 +286,7 @@ const DEBUG = params.get('debug') === '1';
 const LAB = params.get('lab') === '1';
 const $ = id => document.getElementById(id);
 const errors = [];
-const dbg = { fps:0, n:0, group:'-', detectMs:0 };
+const dbg = { fps:0, n:0, group:'-', detectMs:0, avgDetectMs:0, intervalMs:CONFIG.detectEveryMs };
 
 function detectInitialLang() {
   const navLang = (navigator.language || 'it-IT').toLowerCase();
@@ -394,7 +398,8 @@ function renderDebug() {
   const d = $('debug');
   d.style.display = 'block';
   d.textContent =
-    'FPS rilevazione: ' + dbg.fps.toFixed(1) + '  (' + dbg.detectMs.toFixed(0) + ' ms)\n' +
+    'FPS rilevazione: ' + dbg.fps.toFixed(1) + '  Rilevazione: ' + dbg.detectMs.toFixed(0) + ' ms (media ' + dbg.avgDetectMs.toFixed(0) + ' ms)\n' +
+    'Intervallo: ' + dbg.intervalMs.toFixed(0) + ' ms  Buffer: ' + CONFIG.inferWidth + 'x' + CONFIG.inferHeight + '\n' +
     'Oggetti: ' + dbg.n + '  Gruppi attivi: ' + dbg.group + '\n' +
     'Lingua: ' + currentLang.toUpperCase() + '  Modalita: ' + (demoMode ? 'DEMO' : 'CAMERA') + '  Voci max: ' + CONFIG.maxVoices + '\n' +
     'Pentatonica: ' + (CONFIG.pentatonic ? 'ON' : 'OFF (suono libero)') + '\n' +
@@ -768,10 +773,63 @@ function drawSimulatedScene(simBoxes, elapsedMs) {
 }
 
 /* ============================================================
-   Rilevazione dalla fotocamera o da scena simulata
+   Rilevazione ottimizzata (320x240, frequenza dinamica, rVFC)
    ============================================================ */
 let model = null, running = false, paused = false, activeVoices = [];
+let dynamicIntervalMs = CONFIG.detectEveryMs;
+let avgDetectMs = 0;
 const nextPulseAt = new Map();
+const inferCanvas = document.createElement('canvas');
+inferCanvas.width = CONFIG.inferWidth;
+inferCanvas.height = CONFIG.inferHeight;
+const inferCtx = inferCanvas.getContext('2d', { alpha: false });
+
+function waitNextVideoFrame(video, timeoutMs) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    if (!demoMode && video && typeof video.requestVideoFrameCallback === 'function' && video.readyState >= 2) {
+      try {
+        video.requestVideoFrameCallback(() => finish());
+        return;
+      } catch (e) {}
+    }
+    setTimeout(finish, Math.min(timeoutMs, 40));
+  });
+}
+
+function updateDynamicInterval(elapsedDetectMs) {
+  avgDetectMs = avgDetectMs ? (avgDetectMs * 0.7 + elapsedDetectMs * 0.3) : elapsedDetectMs;
+  if (avgDetectMs > CONFIG.slowDetectMs) {
+    const extra = Math.min(CONFIG.maxDetectEveryMs - CONFIG.detectEveryMs, (avgDetectMs - CONFIG.slowDetectMs) * 1.5);
+    dynamicIntervalMs = Math.round(CONFIG.detectEveryMs + extra);
+  } else {
+    dynamicIntervalMs = CONFIG.detectEveryMs;
+  }
+  dbg.avgDetectMs = avgDetectMs;
+  dbg.intervalMs = dynamicIntervalMs;
+}
+
+async function handleVisibilityChange() {
+  if (!running || paused) return;
+  if (document.hidden) {
+    if (ctx && ctx.state === 'running') {
+      try { await ctx.suspend(); } catch (e) {}
+    }
+  } else {
+    if (ctx && ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch (e) { logError(e); }
+    }
+    renderDebug();
+  }
+}
+document.addEventListener('visibilitychange', () => { handleVisibilityChange(); });
 
 async function startCamera() {
   const video = $('video');
@@ -818,53 +876,61 @@ async function detectLoop() {
   const video = $('video');
   let last = performance.now();
   while (running) {
+    if (paused || document.hidden) {
+      await new Promise(r => setTimeout(r, 150));
+      continue;
+    }
     const t0 = performance.now();
     try {
-      if (!paused && !document.hidden) {
-        let rawDetections = [];
-        if (demoMode) {
-          const elapsed = performance.now() - demoStartMs;
-          rawDetections = getSimulatedDetections(elapsed);
-          drawSimulatedScene(rawDetections, elapsed);
-        } else if (video.readyState >= 2) {
-          const preds = await model.detect(video);
-          const W = video.videoWidth || 1, H = video.videoHeight || 1;
-          rawDetections = preds
-            .filter(p => p.score >= CONFIG.minScore && CLASS_TO_GROUP[p.class])
-            .map(p => {
-              const [bx, by, bw, bh] = p.bbox;
-              const cxNorm = (bx + bw / 2) / W;
-              const cyNorm = (by + bh / 2) / H;
-              return {
-                cls: p.class,
-                group: CLASS_TO_GROUP[p.class],
-                x: cxNorm * 2 - 1,
-                y: 1 - cyNorm,
-                cx: cxNorm,
-                cy: cyNorm,
-                area: (bw * bh) / (W * H)
-              };
-            });
-        }
+      let rawDetections = [];
+      let ranDetection = false;
+      if (demoMode) {
+        const elapsed = performance.now() - demoStartMs;
+        rawDetections = getSimulatedDetections(elapsed);
+        drawSimulatedScene(rawDetections, elapsed);
+        ranDetection = true;
+      } else if (video.readyState >= 2) {
+        inferCtx.drawImage(video, 0, 0, CONFIG.inferWidth, CONFIG.inferHeight);
+        const preds = await model.detect(inferCanvas);
+        const W = CONFIG.inferWidth, H = CONFIG.inferHeight;
+        rawDetections = preds
+          .filter(p => p.score >= CONFIG.minScore && CLASS_TO_GROUP[p.class])
+          .map(p => {
+            const [bx, by, bw, bh] = p.bbox;
+            const cxNorm = (bx + bw / 2) / W;
+            const cyNorm = (by + bh / 2) / H;
+            return {
+              cls: p.class,
+              group: CLASS_TO_GROUP[p.class],
+              x: cxNorm * 2 - 1,
+              y: 1 - cyNorm,
+              cx: cxNorm,
+              cy: cyNorm,
+              area: (bw * bh) / (W * H)
+            };
+          });
+        ranDetection = true;
+      }
 
-        if (demoMode || video.readyState >= 2) {
-          activeVoices = trackObjects(rawDetections, performance.now());
-          dbg.n = activeVoices.length;
-          dbg.group = [...new Set(activeVoices.map(d => d.group))].join(',') || '-';
-          dbg.detectMs = performance.now() - t0;
-          const now = performance.now();
-          dbg.fps = 1000 / Math.max(1, now - last); last = now;
-          renderDebug();
-        }
+      if (ranDetection) {
+        const detectElapsed = performance.now() - t0;
+        updateDynamicInterval(detectElapsed);
+        activeVoices = trackObjects(rawDetections, performance.now());
+        dbg.n = activeVoices.length;
+        dbg.group = [...new Set(activeVoices.map(d => d.group))].join(',') || '-';
+        dbg.detectMs = detectElapsed;
+        const now = performance.now();
+        dbg.fps = 1000 / Math.max(1, now - last); last = now;
+        renderDebug();
       }
     } catch (e) { logError(e); }
-    const wait = Math.max(0, CONFIG.detectEveryMs - (performance.now() - t0));
-    await new Promise(r => setTimeout(r, wait));
+    const remaining = Math.max(0, dynamicIntervalMs - (performance.now() - t0));
+    await waitNextVideoFrame(video, remaining);
   }
 }
 
 setInterval(() => {
-  if (!running || paused || !ctx || ctx.state !== 'running') return;
+  if (!running || paused || document.hidden || !ctx || ctx.state !== 'running') return;
   const now = performance.now();
   activeVoices.forEach(d => {
     const near = Math.min(1, d.area / CONFIG.nearAreaFull);
