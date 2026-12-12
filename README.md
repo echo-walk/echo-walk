@@ -1,42 +1,57 @@
 # Echo Walk
 
-Echo Walk is an experimental assistive mobile web application that translates real-time camera object detection into spatial audio cues to help blind and visually impaired users perceive object direction and proximity. Developed initially during a hackathon as a prototype, it runs directly in the browser using Web Audio API spatialization, TensorFlow.js (COCO-SSD), and Web Speech API voice feedback.
+**Hear a room: objects become spatial music.** Echo Walk turns the phone camera into a spatial soundscape for blind and low-vision people. It runs entirely in the browser: no install, no account, nothing leaves the phone.
 
-> **Safety Notice:** Echo Walk is an experimental prototype and **does not replace a white cane, guide dog, or professional orientation and mobility training**. Always prioritize personal safety and real-world awareness.
+> **Safety notice:** Echo Walk is an experimental prototype. It does **not** replace a white cane, a guide dog or orientation and mobility training. It only recognises 80 everyday object classes and misses doors, walls, stairs, kerbs and anything small, low, transparent or fast.
+
+**Try it:** https://echo-walk.github.io/echo-walk/ (open on a phone, use stereo headphones)
+No camera? Press **Demo senza camera / No-camera demo** for a 40-second simulated scene.
+
+## How it works
+
+1. The camera frame is analysed on the device with TensorFlow.js and COCO-SSD (`lite_mobilenet_v2`).
+2. Detected objects are grouped into 8 sound identities (people, seats, tables, screens, small objects, plants, animals, vehicles).
+3. The Web Audio API places each sound in space with HRTF panning: left/right for direction, pulse rate and loudness for distance, pitch for height. Notes are quantised to a pentatonic scale so overlapping sounds stay pleasant.
+4. At most 3 voices play at once. Objects are tracked across frames so sounds do not flicker.
+5. A big **"Dimmi cosa c'è" / "Tell me what's there"** button speaks the three closest objects (Web Speech API).
 
 ## Features
 
-* **Real-Time Object Detection & Grouping:** Uses TensorFlow.js and COCO-SSD (`lite_mobilenet_v2`) with a `320x240` inference buffer and adaptive polling to detect common everyday objects and map them into sound groups (such as people, seating, tables, screens, objects, plants, animals, and vehicles).
-* **Spatial HRTF Audio & Smoothing:** Synthesizes sound pulses via the Web Audio API using `HRTF` panning (`positionX` / `setPosition`), distance-mapped pulse rates and gain, pitch steps (including a pentatonic option), and `setTargetAtTime` smoothing to reduce abrupt jumps.
-* **Object Tracking & Voice Selection:** Tracks detected objects across frames with persistence across brief detection gaps (`maxMissingFrames: 6`) and selects up to `3` active voices using hysteresis (`1.2x` area threshold) to limit voice swapping.
-* **Voice Feedback & Bilingual UI (`IT` / `EN`):** Speaks concise descriptions of up to three detected objects (object name, direction, and approximate distance) via `speechSynthesis`, with automatic locale detection from `navigator.language` and a manual `IT / EN` toggle in Settings.
-* **Accessible High-Contrast Interface:** Built with large touch targets (`>= 64px`), high-contrast black, yellow, and white styling, `prefers-reduced-motion` support, `aria-live` status updates, and `aria-label` attributes for screen readers.
-* **No-Camera Demo & Debug Tools:** Includes a 40-second simulated canvas scene (`Demo senza camera / No-camera demo`), a `?debug=1` diagnostic overlay, and a `?lab=1` Sound Lab mode for testing sound groups without a camera.
+- On-device detection, 320x240 inference buffer, adaptive polling, pauses when the tab is hidden
+- Italian and English interface and speech (auto-detected, toggle in Settings)
+- High-contrast black/yellow/white UI, touch targets of at least 64 px, `aria-live` status, labelled controls, reduced-motion support
+- No-camera demo scene (40 s loop)
+- `?lab=1` Sound Lab: play each sound group without a camera
+- `?debug=1` overlay: detection time, FPS, active groups
 
 ## Privacy
 
-* **On-Device Processing:** Video frames from the device camera are processed locally in the browser during active sessions and are not uploaded to a custom backend server by Echo Walk.
-* **No Account or Persistent Tracking:** The app does not require user accounts or cloud storage for detection logs.
-* **Third-Party CDN Assets:** External JavaScript libraries (such as TensorFlow.js and COCO-SSD model assets) may be loaded from public CDNs when first initializing the app, and browser speech synthesis / media permissions are handled directly by the user's browser and operating system.
+Video frames are processed locally in the browser and are never uploaded by Echo Walk. There is no backend, account or analytics. Libraries (TensorFlow.js and the COCO-SSD model) are downloaded from a public CDN when the app starts.
+
+## Testing and iteration
+
+Every change and the reason for it are listed in [CHANGELOG.md](CHANGELOG.md). Test sessions follow a written protocol (tasks T1 to T4, a six-question questionnaire, informed consent, safety rules). Results are reported as they are, with the small number of participants stated.
 
 ## Limitations
 
-* **Prototype & Environment Constraints:** Detection accuracy and frame rates depend on lighting, camera angle, occlusion, object distance, COCO-SSD class coverage, and device GPU/CPU performance.
-* **Audio & Browser Quirks:** Spatial perception relies on wearing stereo headphones; mobile browsers (such as iOS Safari and Android Chrome) enforce strict audio unlock, background tab suspension, camera permission, and `speechSynthesis` voice availability rules.
-* **Incomplete Obstacle Coverage:** Small, low, transparent, fast-moving, or unmapped hazards may not be detected or sounded reliably.
+- Accuracy depends on light, camera angle, occlusion, distance and phone speed.
+- Only the 80 COCO classes are recognised.
+- Stereo headphones are needed for the spatial effect. iOS Safari and Android Chrome apply their own audio, camera and speech rules.
+- HTTPS is required for the camera (GitHub Pages provides it).
 
-## Credits & Licenses
+## Credits and licences
 
-* **Project:** Echo Walk web prototype (`echo-walk`).
-* **Core Web & ML Stack:** Built on standard web APIs (Web Audio API, MediaDevices / `getUserMedia`, Web Speech API) and open-source libraries including **TensorFlow.js** and **COCO-SSD** (check each dependency's respective repository and license terms).
-* **Repository License:** See the `LICENZA` / license file in this repository for project licensing terms[cite: 2, 3].
+- [TensorFlow.js](https://github.com/tensorflow/tfjs) (Apache-2.0) and [COCO-SSD](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd) (Apache-2.0), trained on the [COCO dataset](https://cocodataset.org/).
+- Browser APIs: Web Audio, MediaDevices, Web Speech.
+- All sounds are synthesised in the code. No audio samples, no AI-generated sound.
+- Code: MIT, see [LICENSE](LICENSE). AI assistants were used to help write code and documents; all results were reviewed and tested by the team.
 
-## Contributors & Roles
+## Team
 
-* **Role A — UX, Accessibility & User Testing:** `[Add Name / Handle]` — High-contrast accessible UI, screen reader/keyboard flow, bilingual copy (`IT`/`EN`), and user test sessions.
-* **Role B — Vision, Tracking & Web Architecture:** `[Add Name / Handle]` — Camera pipeline, COCO-SSD detection loop, multi-frame object tracking, performance tuning, and GitHub Pages setup.
-* **Role C — Spatial Audio & Sound Design:** `[Add Name / Handle]` — Web Audio synthesis, HRTF spatialization, sound group mappings, smoothing parameters, and Sound Lab tuning.
+I.I.S. "Celestino Rosatelli", Rieti, Italy.
 
-## Changelog
+- **Giacomo Valeri**: team lead, user research and testing, submission
+- **Emanuele Marini**: development, sound design, accessibility review, video and visuals
+- **Samuele Ostili**: development, sound design, accessibility review, video and visuals
 
-See [CHANGELOG.md](CHANGELOG.md) for version history, release notes, and tracked changes across iterations.
+Made for the Devpost *Silicon Valley Buildathon*.
