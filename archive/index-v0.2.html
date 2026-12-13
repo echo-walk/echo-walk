@@ -1,1 +1,321 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echo Walk v0.2</title>
+<style>
+  /* Alto contrasto: nero, giallo, bianco */
+  html, body { margin:0; height:100%; background:#000; color:#fff; font-family:system-ui,sans-serif; font-size:24px; }
+  body { display:flex; flex-direction:column; min-height:100%; }
+  h1 { margin:8px 12px; font-size:28px; color:#FFD400; }
+  #warn { margin:0 12px 8px; font-size:24px; }
+  button { font-size:28px; font-weight:700; border:4px solid #FFD400; border-radius:12px;
+           background:#000; color:#FFD400; min-height:64px; padding:12px; }
+  button:focus-visible { outline:6px solid #fff; }
+  #startBtn { flex:1; margin:12px; min-height:40vh; background:#FFD400; color:#000; }
+  #app { display:none; flex:1; flex-direction:column; }
+  video { width:100%; max-height:40vh; object-fit:cover; background:#111; }
+  #status { margin:8px 12px; min-height:2em; }
+  #debug { display:none; position:fixed; left:0; right:0; bottom:0; background:rgba(0,0,0,.85);
+           color:#0f0; font:14px monospace; padding:6px; white-space:pre-wrap; max-height:40vh; overflow:auto; z-index:9; }
+  #lab { display:none; padding:12px; }
+  #lab .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #lab label { display:block; margin:12px 0 4px; }
+  #lab input[type=range] { width:100%; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<h1>Echo Walk</h1>
+<p id="warn">Prototipo sperimentale: non sostituisce bastone o cane guida.</p>
 
+<button id="startBtn" aria-label="Avvia / Start">Avvia / Start</button>
+
+<div id="app">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="status" role="status" aria-live="polite"></div>
+</div>
+
+<div id="lab">
+  <h2>Sound Lab</h2>
+  <div class="grid" id="labButtons"></div>
+  <label>Posizione sinistra-destra <input type="range" id="labX" min="-1" max="1" step="0.05" value="0"></label>
+  <label>Vicinanza <input type="range" id="labNear" min="0" max="1" step="0.05" value="0.5"></label>
+  <label>Altezza <input type="range" id="labY" min="0" max="1" step="0.05" value="0.5"></label>
+  <button id="labAll" style="width:100%;margin-top:12px">Suona tutti insieme</button>
+</div>
+
+<pre id="debug"></pre>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+/* ============================================================
+   CONFIG: tutto cio' che si modifica sta qui (C modifica i suoni)
+   ============================================================ */
+const CONFIG = {
+  minScore: 0.55,        // soglia di confidenza del modello
+  detectEveryMs: 200,    // ogni quanto rilevare
+  maxVoices: 8,          // v0.5: 8, v1.0: 3
+  pentatonic: true,      // false = suono libero (per confronto nei test)
+  minIntervalMs: 150,    // impulsi piu' frequenti (oggetto vicinissimo)
+  maxIntervalMs: 900,    // impulsi piu' lenti (oggetto lontano)
+  nearAreaFull: 0.35,    // frazione di fotogramma = "vicinissimo"
+  masterGain: 0.8,
+  // Valori INIZIALI provvisori: C li sostituira' con la sua tabella 3.2
+  groups: {
+    PERSONE:  { classes:['person'], wave:'triangle', baseNote:'C3', attackMs:80, decayMs:400, lowpass:900,  pulse:'slow'  },
+    SEDUTE:   { classes:['chair','couch','bench','bed'], wave:'triangle', baseNote:'C4', attackMs:5, decayMs:120, lowpass:2500, pulse:'pluck' },
+    TAVOLI:   { classes:['dining table'], wave:'sine', baseNote:'C2', attackMs:60, decayMs:500, lowpass:600, pulse:'slow' },
+    SCHERMI:  { classes:['tv','laptop'], wave:'square', baseNote:'C5', attackMs:3, decayMs:60, lowpass:3000, pulse:'tick' },
+    OGGETTI:  { classes:['cup','bottle','cell phone','book','wine glass'], wave:'sine', baseNote:'C6', attackMs:2, decayMs:80, lowpass:5000, pulse:'tick' },
+    VERDE:    { classes:['potted plant'], wave:'sine', baseNote:'C4', attackMs:150, decayMs:600, lowpass:1500, pulse:'slow' },
+    ANIMALI:  { classes:['dog','cat'], wave:'sawtooth', baseNote:'C4', attackMs:10, decayMs:150, lowpass:1800, pulse:'pluck' },
+    VEICOLI:  { classes:['bicycle','car','motorcycle','bus','truck'], wave:'sawtooth', baseNote:'C2', attackMs:40, decayMs:300, lowpass:700, pulse:'slow' }
+  }
+};
+// moltiplicatore dell'intervallo per tipo di impulso
+const PULSE_MULT = { slow:1.4, pluck:1.0, tick:0.7 };
+const PENTA = [0, 2, 4, 7, 9]; // do re mi sol la (semitoni)
+
+// mappa classe COCO -> gruppo
+const CLASS_TO_GROUP = {};
+for (const [g, def] of Object.entries(CONFIG.groups)) def.classes.forEach(c => CLASS_TO_GROUP[c] = g);
+
+/* ============================================================
+   Utility: errori, debug, stato
+   ============================================================ */
+const params = new URLSearchParams(location.search);
+const DEBUG = params.get('debug') === '1';
+const LAB = params.get('lab') === '1';
+const $ = id => document.getElementById(id);
+const errors = [];
+const dbg = { fps:0, n:0, group:'-', detectMs:0 };
+
+function logError(e) {
+  const msg = (e && e.message) ? e.message : String(e);
+  errors.push(new Date().toLocaleTimeString() + ' ' + msg);
+  if (errors.length > 5) errors.shift();
+  renderDebug();
+}
+window.addEventListener('error', ev => logError(ev.error || ev.message));
+window.addEventListener('unhandledrejection', ev => logError(ev.reason));
+
+function say(text) { $('status').textContent = text; }
+
+function renderDebug() {
+  if (!DEBUG) return;
+  const d = $('debug');
+  d.style.display = 'block';
+  d.textContent =
+    'FPS rilevazione: ' + dbg.fps.toFixed(1) + '  (' + dbg.detectMs.toFixed(0) + ' ms)\n' +
+    'Oggetti: ' + dbg.n + '  Gruppi attivi: ' + dbg.group + '\n' +
+    'Quantizzazione pentatonica: ' + (CONFIG.pentatonic ? 'ON' : 'OFF (suono libero)') + '\n' +
+    'Dispositivo: ' + navigator.userAgent.slice(0, 90) + '\n' +
+    'Ultimi errori:\n' + (errors.join('\n') || '-');
+}
+
+/* ============================================================
+   Motore audio (Web Audio): stesso motore per camera e Sound Lab
+   ============================================================ */
+let ctx = null, master = null;
+
+function ensureAudio() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iOS: suona anche col silenzioso
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  master = ctx.createGain();
+  master.gain.value = CONFIG.masterGain;
+  master.connect(ctx.destination);
+  ctx.resume();
+}
+
+function noteFreq(baseNote, step01) {
+  // baseNote tipo 'C3'; step01 = 0..1 (0 = basso, 1 = alto)
+  const oct = parseInt(baseNote.slice(1), 10);
+  const c = 440 * Math.pow(2, (12 * (oct + 1) - 69) / 12); // frequenza del do di quell'ottava
+  let semis;
+  if (CONFIG.pentatonic) {
+    const idx = Math.min(4, Math.floor(step01 * 5));
+    semis = PENTA[idx];
+  } else {
+    semis = step01 * 12; // suono libero
+  }
+  return c * Math.pow(2, semis / 12);
+}
+
+// x: -1..1, near: 0..1, y: 0..1 (1 = in alto nel fotogramma)
+function playPulse(groupName, x, near, y) {
+  if (!ctx) return;
+  const g = CONFIG.groups[groupName];
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.type = g.wave;
+  osc.frequency.value = noteFreq(g.baseNote, y);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = g.lowpass;
+
+  const env = ctx.createGain();
+  const peak = 0.12 + 0.88 * near;           // piu' vicino = piu' forte
+  const a = g.attackMs / 1000, d = g.decayMs / 1000;
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.linearRampToValueAtTime(peak * 0.5, t + a);
+  env.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+
+  const pan = ctx.createPanner();
+  pan.panningModel = 'HRTF';
+  pan.distanceModel = 'linear';
+  if (pan.positionX) {
+    pan.positionX.value = x * 2; pan.positionY.value = 0; pan.positionZ.value = -1;
+  } else { pan.setPosition(x * 2, 0, -1); }
+
+  osc.connect(lp); lp.connect(env); env.connect(pan); pan.connect(master);
+  osc.start(t);
+  osc.stop(t + a + d + 0.05);
+}
+
+/* ============================================================
+   Rilevazione dalla fotocamera
+   ============================================================ */
+let model = null, running = false, lastDetections = [];
+const nextPulseAt = new Map(); // chiave voce -> prossimo istante (ms)
+
+async function startCamera() {
+  const video = $('video');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    say('Fotocamera attiva');
+    return true;
+  } catch (e) {
+    logError(e);
+    if (e && e.name === 'NotAllowedError') say('Permesso fotocamera negato. Consentilo nelle impostazioni del browser e ricarica.');
+    else if (e && e.name === 'NotFoundError') say('Nessuna fotocamera trovata su questo dispositivo.');
+    else say('Impossibile aprire la fotocamera: ' + (e && e.message));
+    return false;
+  }
+}
+
+async function loadModel() {
+  say('Carico il modello, serve connessione la prima volta...');
+  try {
+    model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+    say('Modello pronto. In ascolto.');
+    return true;
+  } catch (e) {
+    logError(e);
+    say('Modello non caricato. Controlla la connessione.');
+    const b = document.createElement('button');
+    b.textContent = 'Riprova';
+    b.onclick = () => { b.remove(); loadModel().then(ok => ok && detectLoop()); };
+    $('app').appendChild(b);
+    return false;
+  }
+}
+
+async function detectLoop() {
+  if (!model || running) return;
+  running = true;
+  const video = $('video');
+  let last = performance.now();
+  while (running) {
+    const t0 = performance.now();
+    try {
+      if (video.readyState >= 2 && !document.hidden) {
+        const preds = await model.detect(video);
+        const W = video.videoWidth, H = video.videoHeight;
+        lastDetections = preds
+          .filter(p => p.score >= CONFIG.minScore && CLASS_TO_GROUP[p.class])
+          .map(p => {
+            const [bx, by, bw, bh] = p.bbox;
+            return {
+              cls: p.class, group: CLASS_TO_GROUP[p.class],
+              x: ((bx + bw / 2) / W) * 2 - 1,              // -1 sinistra .. 1 destra
+              y: 1 - (by + bh / 2) / H,                    // 1 = in alto
+              area: (bw * bh) / (W * H)
+            };
+          })
+          .sort((a, b) => b.area - a.area)
+          .slice(0, CONFIG.maxVoices);
+        dbg.n = lastDetections.length;
+        dbg.group = [...new Set(lastDetections.map(d => d.group))].join(',') || '-';
+        dbg.detectMs = performance.now() - t0;
+        const now = performance.now();
+        dbg.fps = 1000 / Math.max(1, now - last); last = now;
+        renderDebug();
+      }
+    } catch (e) { logError(e); }
+    const wait = Math.max(0, CONFIG.detectEveryMs - (performance.now() - t0));
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+
+// scheduler degli impulsi: un controllo ogni 40 ms
+setInterval(() => {
+  if (!running || !ctx) return;
+  const now = performance.now();
+  lastDetections.forEach((d, i) => {
+    const key = d.cls + '#' + i;
+    const near = Math.min(1, d.area / CONFIG.nearAreaFull);
+    const base = CONFIG.maxIntervalMs - near * (CONFIG.maxIntervalMs - CONFIG.minIntervalMs);
+    const interval = base * (PULSE_MULT[CONFIG.groups[d.group].pulse] || 1);
+    const due = nextPulseAt.get(key) || 0;
+    if (now >= due) {
+      playPulse(d.group, d.x, near, d.y);
+      nextPulseAt.set(key, now + interval);
+    }
+  });
+}, 40);
+
+/* ============================================================
+   Avvio
+   ============================================================ */
+$('startBtn').addEventListener('click', async () => {
+  ensureAudio(); // dopo il tocco: regola iOS
+  $('startBtn').style.display = 'none';
+  $('app').style.display = 'flex';
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+  if (await startCamera() && await loadModel()) detectLoop();
+});
+
+/* ============================================================
+   Debug: interruttore "suono libero"
+   ============================================================ */
+if (DEBUG) {
+  renderDebug();
+  const t = document.createElement('button');
+  t.textContent = 'Pentatonica ON/OFF';
+  t.style.cssText = 'position:fixed;right:8px;top:8px;z-index:10;min-height:48px;font-size:16px';
+  t.onclick = () => { CONFIG.pentatonic = !CONFIG.pentatonic; renderDebug(); };
+  document.body.appendChild(t);
+}
+
+/* ============================================================
+   Sound Lab (?lab=1): niente fotocamera
+   ============================================================ */
+if (LAB) {
+  $('startBtn').style.display = 'none';
+  $('lab').style.display = 'block';
+  const box = $('labButtons');
+  const vals = () => [parseFloat($('labX').value), parseFloat($('labNear').value), parseFloat($('labY').value)];
+  Object.keys(CONFIG.groups).forEach(name => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.setAttribute('aria-label', 'Suona ' + name);
+    b.onclick = () => { ensureAudio(); const [x, n, y] = vals(); playPulse(name, x, n, y); };
+    box.appendChild(b);
+  });
+  $('labAll').onclick = () => {
+    ensureAudio(); const [x, n, y] = vals();
+    Object.keys(CONFIG.groups).forEach(name => playPulse(name, x, n, y));
+  };
+}
+</script>
+</body>
+</html>
