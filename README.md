@@ -6,6 +6,7 @@
 
 **Try it:** https://echo-walk.github.io/echo-walk/ (open on a phone, use stereo headphones)
 No camera? Press **Demo senza camera / No-camera demo** for a 40-second simulated scene.
+Demo video: https://youtu.be/kZCLGeQCEus
 
 ## How it works
 
