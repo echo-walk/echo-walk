@@ -29,3 +29,6 @@ Add a row here after every session, then link each finding to the version that f
 ## How to add the next entry
 
 One line per change, with the commit hash, the cause (a test, a person, a measurement, or "design") and a clear commit message such as `Fix: speech retry on synthesis-failed (Round 1, T3)`. Do not write a cause that was not observed.
+
+
+Demo video: https://youtu.be/kZCLGeQCEus
