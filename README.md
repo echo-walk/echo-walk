@@ -2,7 +2,7 @@
 
 **Hear a room: objects become spatial music.** Echo Walk turns the phone camera into a spatial soundscape for blind and low-vision people. It runs entirely in the browser: no install, no account, nothing leaves the phone.
 
-> **Safety notice:** Echo Walk is an experimental prototype. It does **not** replace a white cane, a guide dog or orientation and mobility training. It only recognises 80 everyday object classes and misses doors, walls, stairs, kerbs and anything small, low, transparent or fast.
+> **Safety notice:** Echo Walk is an experimental prototype. It does **not** replace a white cane, a guide dog or orientation and mobility training. It reacts to only 21 everyday object classes (the model knows 80, but Echo Walk sounds just 21 of them) and misses doors, walls, stairs, kerbs and anything small, low, transparent or fast.
 
 **Try it:** https://echo-walk.github.io/echo-walk/ (open on a phone, use stereo headphones)
 No camera? Press **Demo senza camera / No-camera demo** for a 40-second simulated scene.
@@ -37,7 +37,7 @@ Every change and the reason for it are listed in [CHANGELOG.md](CHANGELOG.md). T
 ## Limitations
 
 - Accuracy depends on light, camera angle, occlusion, distance and phone speed.
-- Only the 80 COCO classes are recognised.
+- Only 21 of the 80 COCO classes are mapped to sounds (people, seats, tables, screens, small objects, plants, animals, vehicles); everything else is silent.
 - Stereo headphones are needed for the spatial effect. iOS Safari and Android Chrome apply their own audio, camera and speech rules.
 - HTTPS is required for the camera (GitHub Pages provides it).
 
