@@ -30,6 +30,8 @@ Video frames are processed locally in the browser and are never uploaded by Echo
 
 ## Testing and iteration
 
+**Institutional feedback.** "La Sezione UICI di Rieti, in data 13/12/2026, ha valutato il prototipo Echo Walk come: PROMETTENTE CON RISERVE (riserva: tecnologia in fase prototipale)." (English: on 13 December 2026 the Rieti Section of the Italian Union of the Blind and Partially Sighted tried the prototype on a smartphone and assessed it as "promising, with reservations": technology at the prototype stage.) This is the Section's non-binding opinion, not an endorsement, certification, sponsorship or safety validation. Quoted with the Section's written permission.
+
 Every change and the reason for it are listed in [CHANGELOG.md](CHANGELOG.md). Test sessions follow a written protocol (tasks T1 to T4, a six-question questionnaire, informed consent, safety rules). Results are reported as they are, with the small number of participants stated.
 
 ## Limitations

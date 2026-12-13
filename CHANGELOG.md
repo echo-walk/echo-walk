@@ -17,6 +17,7 @@ Each entry says **what** changed and **why**. Version numbers group the commits 
 
 | Round | Who | Version | Date | Findings and changes made |
 |---|---|---|---|---|
+| UICI Rieti | Section vice-president (smartphone trial; number of people not recorded) | current at 2026-12-13 | 2026-12-13 | Assessment: "promising, with reservations" (prototype-stage technology). No change requested in writing. |
 | R0 | Sighted people, blindfolded | to fill | to fill | to fill |
 | R1 | Blind and low-vision people | to fill | to fill | to fill |
 
